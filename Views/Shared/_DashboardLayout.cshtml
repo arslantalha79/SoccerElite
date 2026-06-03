@@ -33,14 +33,50 @@
             overflow-x: hidden;
             background-color: #f8f9fa; 
         }
+        
         #wrapper {
+            display: flex;
             min-height: 100vh;
+            overflow-x: hidden;
         }
+
+        /* Kenar Çubuğu (Sidebar) Animasyon ve Başlangıç Durumu */
         #sidebar-wrapper {
             min-height: 100vh;
             width: 250px;
             display: flex;
             flex-direction: column;
+            transition: margin 0.3s ease-out;
+            /* Mobilde varsayılan olarak gizli (-250px dışarıda) */
+            margin-left: -250px; 
+        }
+
+        /* Toggle sınıfı eklendiğinde mobilde görünür yap */
+        #wrapper.toggled #sidebar-wrapper {
+            margin-left: 0;
+        }
+
+        /* Ana İçerik Alanı */
+        #page-content-wrapper {
+            min-width: 100vw;
+            transition: margin 0.3s ease-out;
+        }
+
+        /* Tablet ve Masaüstü Görünümü (768px ve üzeri) */
+        @@media (min-width: 768px) {
+            #sidebar-wrapper {
+                margin-left: 0; /* Masaüstünde varsayılan olarak görünür */
+            }
+
+            #page-content-wrapper {
+                min-width: 0;
+                width: 100%;
+            }
+
+            /* Masaüstünde toggle butonuna basıldığında menüyü gizle */
+            #wrapper.toggled #sidebar-wrapper {
+                margin-left: -250px;
+            }
         }
     </style>
 </head>
@@ -49,7 +85,7 @@
 <div class="d-flex" id="wrapper">
     
     <div class="bg-dark text-white border-end shadow-sm" id="sidebar-wrapper">
-        <div class="sidebar-heading p-4 border-bottom text-center fw-bold fs-4 text-success">
+        <div class="sidebar-heading p-4 border-bottom text-center fw-bold fs-4 text-success text-nowrap">
             <i class="bi bi-trophy"></i> Soccer Elite
         </div>
         
@@ -83,26 +119,35 @@
             </form>
         </div>
     </div>
-
     <div id="page-content-wrapper" class="flex-grow-1 bg-light w-100">
         
-        <nav class="navbar navbar-expand-lg navbar-white bg-white border-bottom shadow-sm px-4 py-3">
-            <div class="container-fluid">
-                <span class="navbar-brand mb-0 h1 fw-bold text-secondary">
-                    @ViewData["Title"]
-                </span>
-                <div class="ms-auto d-flex align-items-center">
-                    <span class="badge bg-success bg-opacity-25 text-success border border-success fs-6 px-3 py-2 rounded-pill me-3">
-                        <i class="bi bi-coin me-1 text-warning"></i> @balance.ToString("N0") Coin
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm px-3 py-3">
+            <div class="container-fluid d-flex align-items-center justify-content-between">
+                
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-light border-secondary-subtle shadow-sm me-3" id="menu-toggle" type="button">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <span class="navbar-brand mb-0 h1 fw-bold text-secondary d-none d-md-block">
+                        @ViewData["Title"]
                     </span>
-                    <div class="fw-bold text-dark">
-                        Menajer @fullName
+                </div>
+
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-success bg-opacity-25 text-success border border-success fs-6 px-2 px-sm-3 py-2 rounded-pill me-2 me-sm-3">
+                        <i class="bi bi-coin me-1 text-warning"></i> 
+                        <span class="d-none d-sm-inline">@balance.ToString("N0") Coin</span>
+                        <span class="d-inline d-sm-none">@balance.ToString("N0")</span>
+                    </span>
+                    
+                    <div class="fw-bold text-dark text-truncate" style="max-width: 120px;">
+                        <span class="d-none d-sm-inline">Menajer</span> @fullName
                     </div>
                 </div>
             </div>
         </nav>
 
-        <div class="container-fluid p-4">
+        <div class="container-fluid p-3 p-md-4">
             @RenderBody()
         </div>
         
@@ -111,6 +156,19 @@
 
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const toggleButton = document.getElementById("menu-toggle");
+        const wrapper = document.getElementById("wrapper");
+
+        toggleButton.addEventListener("click", function (e) {
+            e.preventDefault();
+            wrapper.classList.toggle("toggled");
+        });
+    });
+</script>
+
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

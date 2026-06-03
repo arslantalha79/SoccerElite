@@ -14,22 +14,28 @@
         background-image: 
             linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
             linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-        background-size: 40px 40px; /* Karelerin boyutu */
+        background-size: 40px 40px;
         
         border: 4px solid rgba(255,255,255,0.8);
         border-radius: 10px;
-        height: 650px;
+        height: 650px; /* Masaüstü varsayılan yükseklik */
         position: relative;
         overflow: hidden;
         transition: all 0.5s ease;
-        box-shadow: inset 0 0 50px rgba(0,0,0,0.3); /* Sahaya derinlik katar */
+        box-shadow: inset 0 0 50px rgba(0,0,0,0.3);
+        width: 100%;
     }
     
-    /* Saha Ana Çizgileri */
+    /* Saha Ana Çizgileri - Responsive (Yüzdelik) Ölçüler */
     .football-pitch::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.6); }
-    .football-pitch::after { content: ''; position: absolute; top: 50%; left: 50%; width: 140px; height: 140px; border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; transform: translate(-50%, -50%); }
-    .ceza-sahasi-alt { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 250px; height: 120px; border: 2px solid rgba(255,255,255,0.6); border-bottom: none; }
-    .ceza-sahasi-ust { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 250px; height: 120px; border: 2px solid rgba(255,255,255,0.6); border-top: none; }
+    .football-pitch::after { 
+        content: ''; position: absolute; top: 50%; left: 50%; 
+        width: 25%; aspect-ratio: 1; /* Ekran küçüldükçe daire şeklini korur */
+        border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; 
+        transform: translate(-50%, -50%); 
+    }
+    .ceza-sahasi-alt { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 55%; height: 16%; border: 2px solid rgba(255,255,255,0.6); border-bottom: none; }
+    .ceza-sahasi-ust { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 55%; height: 16%; border: 2px solid rgba(255,255,255,0.6); border-top: none; }
 
     /* TAKTİK PANELİ (PREMIUM TASARIM) */
     .tactics-panel {
@@ -43,12 +49,14 @@
         border-radius: 10px;
         padding: 5px 10px;
         border: 1px solid rgba(255,255,255,0.1);
+        flex: 1;
+        min-width: 110px;
     }
     .tactic-group label {
         font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #adb5bd; margin-bottom: 2px; display: block;
     }
     .tactic-select {
-        background: transparent; border: none; color: white; font-weight: bold; cursor: pointer; padding: 0; outline: none;
+        background: transparent; border: none; color: white; font-weight: bold; cursor: pointer; padding: 0; outline: none; width: 100%;
     }
     .tactic-select option { background: #2b3035; color: white; }
 
@@ -72,7 +80,7 @@
     }
     .pitch-slot .squad-player-card {
         background: transparent !important; border: none !important; margin: 0; padding: 0;
-        flex-direction: column; width: 70px; height: 90px; justify-content: center;
+        flex-direction: column; width: 100%; height: 100%; justify-content: center;
     }
     .pitch-slot .squad-player-card img { width: 50px !important; height: 50px !important; border: 3px solid @Model.ColorHex; box-shadow: 0 5px 15px rgba(0,0,0,0.6); }
     .pitch-slot .squad-player-card .full-info { display: none !important; }
@@ -103,56 +111,56 @@
     .formation-1 .slot-11 { bottom: 78%; left: 65%; } /* ST */
 
     /* FORMATION 2: 4-3-3 */
-    .formation-2 .slot-1 { bottom: 5%; left: 50%; } /* GK */
-    .formation-2 .slot-2 { bottom: 25%; left: 15%; } /* LB */
-    .formation-2 .slot-3 { bottom: 25%; left: 35%; } /* CB */
-    .formation-2 .slot-4 { bottom: 25%; left: 65%; } /* CB */
-    .formation-2 .slot-5 { bottom: 25%; left: 85%; } /* RB */
-    .formation-2 .slot-6 { bottom: 45%; left: 50%; } /* CDM */
-    .formation-2 .slot-7 { bottom: 55%; left: 30%; } /* CM */
-    .formation-2 .slot-8 { bottom: 55%; left: 70%; } /* CM */
-    .formation-2 .slot-9 { bottom: 78%; left: 20%; } /* LW */
-    .formation-2 .slot-10 { bottom: 78%; left: 50%; } /* ST */
-    .formation-2 .slot-11 { bottom: 78%; left: 80%; } /* RW */
+    .formation-2 .slot-1 { bottom: 5%; left: 50%; }
+    .formation-2 .slot-2 { bottom: 25%; left: 15%; }
+    .formation-2 .slot-3 { bottom: 25%; left: 35%; }
+    .formation-2 .slot-4 { bottom: 25%; left: 65%; }
+    .formation-2 .slot-5 { bottom: 25%; left: 85%; }
+    .formation-2 .slot-6 { bottom: 45%; left: 50%; }
+    .formation-2 .slot-7 { bottom: 55%; left: 30%; }
+    .formation-2 .slot-8 { bottom: 55%; left: 70%; }
+    .formation-2 .slot-9 { bottom: 78%; left: 20%; }
+    .formation-2 .slot-10 { bottom: 78%; left: 50%; }
+    .formation-2 .slot-11 { bottom: 78%; left: 80%; }
 
     /* FORMATION 3: 4-2-3-1 */
-    .formation-3 .slot-1 { bottom: 5%; left: 50%; } /* GK */
-    .formation-3 .slot-2 { bottom: 25%; left: 15%; } /* LB */
-    .formation-3 .slot-3 { bottom: 25%; left: 35%; } /* CB */
-    .formation-3 .slot-4 { bottom: 25%; left: 65%; } /* CB */
-    .formation-3 .slot-5 { bottom: 25%; left: 85%; } /* RB */
-    .formation-3 .slot-6 { bottom: 45%; left: 35%; } /* CDM */
-    .formation-3 .slot-7 { bottom: 45%; left: 65%; } /* CDM */
-    .formation-3 .slot-8 { bottom: 65%; left: 20%; } /* LAM */
-    .formation-3 .slot-9 { bottom: 65%; left: 50%; } /* CAM */
-    .formation-3 .slot-10 { bottom: 65%; left: 80%; } /* RAM */
-    .formation-3 .slot-11 { bottom: 78%; left: 50%; } /* ST */
+    .formation-3 .slot-1 { bottom: 5%; left: 50%; }
+    .formation-3 .slot-2 { bottom: 25%; left: 15%; }
+    .formation-3 .slot-3 { bottom: 25%; left: 35%; }
+    .formation-3 .slot-4 { bottom: 25%; left: 65%; }
+    .formation-3 .slot-5 { bottom: 25%; left: 85%; }
+    .formation-3 .slot-6 { bottom: 45%; left: 35%; }
+    .formation-3 .slot-7 { bottom: 45%; left: 65%; }
+    .formation-3 .slot-8 { bottom: 65%; left: 20%; }
+    .formation-3 .slot-9 { bottom: 65%; left: 50%; }
+    .formation-3 .slot-10 { bottom: 65%; left: 80%; }
+    .formation-3 .slot-11 { bottom: 78%; left: 50%; }
 
     /* FORMATION 4: 3-5-2 */
-    .formation-4 .slot-1 { bottom: 5%; left: 50%; } /* GK */
-    .formation-4 .slot-2 { bottom: 25%; left: 25%; } /* CB */
-    .formation-4 .slot-3 { bottom: 25%; left: 50%; } /* CB */
-    .formation-4 .slot-4 { bottom: 25%; left: 75%; } /* CB */
-    .formation-4 .slot-5 { bottom: 50%; left: 15%; } /* LWB */
-    .formation-4 .slot-6 { bottom: 45%; left: 35%; } /* CM */
-    .formation-4 .slot-7 { bottom: 45%; left: 65%; } /* CM */
-    .formation-4 .slot-8 { bottom: 50%; left: 85%; } /* RWB */
-    .formation-4 .slot-9 { bottom: 60%; left: 50%; } /* CAM */
-    .formation-4 .slot-10 { bottom: 78%; left: 35%; } /* ST */
-    .formation-4 .slot-11 { bottom: 78%; left: 65%; } /* ST */
+    .formation-4 .slot-1 { bottom: 5%; left: 50%; }
+    .formation-4 .slot-2 { bottom: 25%; left: 25%; }
+    .formation-4 .slot-3 { bottom: 25%; left: 50%; }
+    .formation-4 .slot-4 { bottom: 25%; left: 75%; }
+    .formation-4 .slot-5 { bottom: 50%; left: 15%; }
+    .formation-4 .slot-6 { bottom: 45%; left: 35%; }
+    .formation-4 .slot-7 { bottom: 45%; left: 65%; }
+    .formation-4 .slot-8 { bottom: 50%; left: 85%; }
+    .formation-4 .slot-9 { bottom: 60%; left: 50%; }
+    .formation-4 .slot-10 { bottom: 78%; left: 35%; }
+    .formation-4 .slot-11 { bottom: 78%; left: 65%; }
 
     /* FORMATION 5: 5-3-2 */
-    .formation-5 .slot-1 { bottom: 5%; left: 50%; } /* GK */
-    .formation-5 .slot-2 { bottom: 25%; left: 10%; } /* LWB */
-    .formation-5 .slot-3 { bottom: 20%; left: 30%; } /* CB */
-    .formation-5 .slot-4 { bottom: 20%; left: 50%; } /* CB */
-    .formation-5 .slot-5 { bottom: 20%; left: 70%; } /* CB */
-    .formation-5 .slot-6 { bottom: 25%; left: 90%; } /* RWB */
-    .formation-5 .slot-7 { bottom: 45%; left: 30%; } /* CM */
-    .formation-5 .slot-8 { bottom: 45%; left: 50%; } /* CM */
-    .formation-5 .slot-9 { bottom: 45%; left: 70%; } /* CM */
-    .formation-5 .slot-10 { bottom: 78%; left: 35%; } /* ST */
-    .formation-5 .slot-11 { bottom: 78%; left: 65%; } /* ST */
+    .formation-5 .slot-1 { bottom: 5%; left: 50%; }
+    .formation-5 .slot-2 { bottom: 25%; left: 10%; }
+    .formation-5 .slot-3 { bottom: 20%; left: 30%; }
+    .formation-5 .slot-4 { bottom: 20%; left: 50%; }
+    .formation-5 .slot-5 { bottom: 20%; left: 70%; }
+    .formation-5 .slot-6 { bottom: 25%; left: 90%; }
+    .formation-5 .slot-7 { bottom: 45%; left: 30%; }
+    .formation-5 .slot-8 { bottom: 45%; left: 50%; }
+    .formation-5 .slot-9 { bottom: 45%; left: 70%; }
+    .formation-5 .slot-10 { bottom: 78%; left: 35%; }
+    .formation-5 .slot-11 { bottom: 78%; left: 65%; }
 
     .fut-modal-card {
         background: linear-gradient(135deg, #1e2125 0%, #2b3035 100%);
@@ -175,19 +183,43 @@
     .stat-label { color: #adb5bd; font-weight: bold; }
     .stat-value { font-weight: 900; }
     .val-high { color: #198754; } .val-med { color: #ffc107; } .val-low { color: #dc3545; }
+
+    /* --- MOBİL UYUM (RESPONSIVE) KODLARI EKLENDİ --- */
+    
+    /* Tablet & Büyük Telefonlar İçin (768px altı) */
+    @@media (max-width: 768px) {
+        .football-pitch { height: 500px; }
+        .pitch-slot { width: 55px; height: 75px; }
+        .pitch-slot .squad-player-card img { width: 40px !important; height: 40px !important; }
+        .pitch-slot .squad-player-card .mini-name { font-size: 0.6rem; }
+        .pitch-slot .squad-player-card .mini-rating { width: 18px; height: 18px; font-size: 0.6rem; top: -3px; right: -3px; }
+        .bench-zone { min-height: 250px; }
+    }
+
+    /* Küçük Telefonlar İçin (576px altı) */
+    @@media (max-width: 576px) {
+        .football-pitch { height: 420px; }
+        .pitch-slot { width: 45px; height: 65px; border-width: 1px; }
+        .pitch-slot .squad-player-card img { width: 32px !important; height: 32px !important; border-width: 2px; }
+        .pitch-slot .squad-player-card .mini-name { font-size: 0.55rem; margin-top: 1px; }
+        .pitch-slot .squad-player-card .mini-rating { width: 16px; height: 16px; font-size: 0.5rem; top: -2px; right: -2px; }
+        
+        .tactic-group { width: 100%; min-width: 100%; margin-bottom: 5px; }
+        .tactics-panel h3 { font-size: 1.5rem; text-align: center; width: 100%; margin-bottom: 15px !important; }
+    }
 </style>
 
 <div class="row mb-4 align-items-center">
-    <div class="col-xl-8 col-lg-7">
+    <div class="col-xl-8 col-lg-7 mb-3 mb-lg-0">
         <div class="tactics-panel d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
                 <h3 class="fw-bold mb-0 text-white" style="text-shadow: 0 0 10px @Model.ColorHex;">@Model.TeamName</h3>
             </div>
             
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2 flex-grow-1 justify-content-end mt-2 mt-sm-0">
                 <div class="tactic-group d-flex align-items-center gap-2">
                     <i class="bi bi-diagram-3 fs-4 text-primary"></i>
-                    <div>
+                    <div class="w-100">
                         <label>Diziliş</label>
                         <select id="formationSelect" class="tactic-select">
                             @foreach (var item in Html.GetEnumSelectList<SoccerElite.Entities.Enums.Formation>())
@@ -201,7 +233,7 @@
 
                 <div class="tactic-group d-flex align-items-center gap-2">
                     <i class="bi bi-activity fs-4 text-warning"></i>
-                    <div>
+                    <div class="w-100">
                         <label>Anlayış</label>
                         <select id="mentalitySelect" class="tactic-select">
                             @foreach (var item in Html.GetEnumSelectList<SoccerElite.Entities.Enums.PlayMentality>())
@@ -215,7 +247,7 @@
 
                 <div class="tactic-group d-flex align-items-center gap-2">
                     <i class="bi bi-bullseye fs-4 text-danger"></i>
-                    <div>
+                    <div class="w-100">
                         <label>Oyun Stili</label>
                         <select id="tacticsSelect" class="tactic-select">
                             @foreach (var item in Html.GetEnumSelectList<SoccerElite.Entities.Enums.TacticalStyle>())
@@ -230,12 +262,12 @@
         </div>
     </div>
     
-    <div class="col-xl-4 col-lg-5 text-md-end mt-3 mt-lg-0 d-flex justify-content-end align-items-center gap-3">
+    <div class="col-xl-4 col-lg-5 d-flex justify-content-center justify-content-lg-end align-items-center flex-wrap gap-3">
         <button id="btnSaveTactics" class="btn btn-primary btn-lg fw-bold shadow-sm rounded-pill px-4">
             <i class="bi bi-save me-2"></i> Kadroyu Kaydet
         </button>
 
-        <div class="bg-white p-3 rounded-4 shadow-sm border text-center">
+        <div class="bg-white p-3 rounded-4 shadow-sm border text-center flex-grow-1 flex-md-grow-0">
             <span class="text-muted fw-bold d-block" style="font-size: 0.8rem;">TAKIM REYTİNGİ</span>
             <span id="teamRatingDisplay" class="fs-2 fw-bold text-warning">@Model.TeamRating</span> 
             <span class="fs-5 text-muted">/ 99</span>
@@ -246,11 +278,11 @@
 <div class="row g-4">
     <div class="col-xl-8 col-lg-7">
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between">
+            <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-shield-shaded me-2"></i> Taktik Tahtası</span>
-                <span id="starterCount" class="badge bg-success">0 / 11</span>
+                <span id="starterCount" class="badge bg-success fs-6">0 / 11</span>
             </div>
-            <div class="card-body p-3 bg-light">
+            <div class="card-body p-2 p-md-3 bg-light">
                 
                 <div class="football-pitch formation-@((int)Model.Formation) mentality-@((int)Model.PlayMentality)" id="pitchContainer">
                     <div class="ceza-sahasi-alt"></div>
@@ -306,7 +338,7 @@
             <div class="card-header bg-secondary text-white fw-bold">
                 <i class="bi bi-people me-2"></i> Kadro & Yedekler
             </div>
-            <div class="card-body bg-light">
+            <div class="card-body bg-light p-2 p-md-3">
                 <div class="alert alert-info py-2 small">
                     <i class="bi bi-info-circle me-1"></i> Kartı sürükle veya <b class="text-dark">detay görmek için karta tıkla.</b>
                 </div>
@@ -418,7 +450,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
     
     <script>
-        //oyuncu detay modal
+        // Oyuncu detay modal
         function openPlayerDetailModal(cardElement) {
             function getStatColorClass(val) {
                 var num = parseInt(val);
@@ -457,7 +489,7 @@
             var mentalitySelect = document.getElementById('mentalitySelect');
             var btnSaveTactics = document.getElementById('btnSaveTactics');
             
-            //18.45 - 19.00 arası Kadroyu Kaydet butonunu kitliyoruz.
+            // 18.45 - 19.00 arası Kadroyu Kaydet butonunu kitliyoruz.
             function checkTimeLock() {
                 const now = new Date();
                 const hours = now.getHours();
@@ -487,7 +519,7 @@
             formationSelect.addEventListener('change', updatePitchClasses);
             mentalitySelect.addEventListener('change', updatePitchClasses);
 
-            //ilk 11
+            // İlk 11
             var initialStarters = document.getElementById('initialStarters').children;
             var slots = document.querySelectorAll('.pitch-slot');
             Array.from(initialStarters).forEach((playerCard, index) => {
