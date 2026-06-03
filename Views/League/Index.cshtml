@@ -1,0 +1,178 @@
+@model List<SoccerElite.Models.DTOs.LeagueListDto>
+@{
+    ViewData["Title"] = "Lig Merkezi";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark"><i class="bi bi-trophy me-2 text-warning"></i> Lig Merkezi</h2>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#createLeagueModal">
+            <i class="bi bi-plus-circle me-1"></i> Lig Kur (500 Coin)
+        </button>
+        <button class="btn btn-primary fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#joinLeagueModal">
+            <i class="bi bi-door-open me-1"></i> Lige Katıl (50 Coin)
+        </button>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5 rounded-4 shadow-sm border-0">
+        <i class="bi bi-info-circle display-4 text-info d-block mb-3"></i>
+        <h4 class="fw-bold">Şu an aktif bir lig bulunmuyor.</h4>
+        <p class="text-muted">Kendi ligini kurarak arkadaşlarını davet edebilirsin!</p>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        @foreach (var league in Model)
+        {
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden" style="transition: transform 0.3s;">
+                    <div class="card-header bg-dark text-white border-0 py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title fw-bold mb-0 text-truncate" title="@league.Name">@league.Name</h5>
+                        @if (league.IsSeasonStarted)
+                        {
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill"><i class="bi bi-play-fill"></i> Oynanıyor</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning bg-opacity-25 text-warning border border-warning rounded-pill"><i class="bi bi-hourglass-split"></i> Bekliyor</span>
+                        }
+                    </div>
+                    <div class="card-body bg-light">
+                        <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                            <span class="text-muted small fw-bold">KURUCU</span>
+                            <span class="fw-bold text-dark">@league.CreatorName</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                            <span class="text-muted small fw-bold">TAKIM SAYISI</span>
+                            <span class="fw-bold @(league.TeamCount >= 16 ? "text-danger" : "text-primary")">@league.TeamCount / 16</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted small fw-bold">DAVET KODU</span>
+                            <span class="badge bg-secondary fs-6 letter-spacing-1">@league.InviteCode</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0 p-3">
+                        <a asp-controller="League" asp-action="Dashboard" asp-route-id="@league.Id" class="btn btn-outline-dark w-100 fw-bold rounded-pill">
+                            İncele <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="modal fade" id="createLeagueModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-primary text-white border-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i> Yeni Lig Kur</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div class="alert alert-warning py-2 small fw-bold">
+                    <i class="bi bi-exclamation-triangle me-1"></i> Hesabınızdan 500 Coin kesilecektir.
+                </div>
+                <label class="form-label fw-bold text-muted small">LİG ADI</label>
+                <input type="text" id="newLeagueName" class="form-control form-control-lg fw-bold" placeholder="Örn: Süper Lig, Ofis Ligi..." required>
+            </div>
+            <div class="modal-footer bg-white border-0">
+                <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">İptal</button>
+                <button type="button" id="btnCreateLeague" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">Lig Kur</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="joinLeagueModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-door-open me-2"></i> Lige Katıl</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-light text-center">
+                <p class="text-muted small mb-3">Lige katılmak için arkadaşınızdan aldığınız 6 haneli davet kodunu girin. <br><b class="text-danger">(Bedeli: 50 Coin)</b></p>
+                <input type="text" id="inviteCode" class="form-control form-control-lg fw-bold text-center text-uppercase" placeholder="Örn: X7A9B2" maxlength="6" style="letter-spacing: 3px;" required>
+            </div>
+            <div class="modal-footer bg-white border-0 justify-content-center">
+                <button type="button" id="btnJoinLeague" class="btn btn-success rounded-pill px-5 fw-bold shadow-sm w-100">Katıl</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('btnCreateLeague').addEventListener('click', async function() {
+            const nameInput = document.getElementById('newLeagueName');
+            const name = nameInput.value.trim();
+            if(!name) { alert("Lig adı boş olamaz!"); return; }
+
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Kuruluyor...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/League/create', { 
+                    method: 'POST', 
+                    headers: {'Content-Type': 'application/json'}, 
+                    body: JSON.stringify(name) 
+                });
+                
+                const data = await res.json();
+                
+                if(res.ok) {
+                    alert(data.message);
+                    location.reload(); 
+                } else {
+                    alert(data || "Bir hata oluştu.");
+                }
+            } catch(e) {
+                alert("Sistem hatası!");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('btnJoinLeague').addEventListener('click', async function() {
+            const codeInput = document.getElementById('inviteCode');
+            const code = codeInput.value.trim().toUpperCase();
+            if(!code || code.length !== 6) { alert("Geçerli bir 6 haneli kod girin!"); return; }
+
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Katılınıyor...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/League/join', { 
+                    method: 'POST', 
+                    headers: {'Content-Type': 'application/json'}, 
+                    body: JSON.stringify(code) 
+                });
+                
+                const data = await res.text(); 
+                
+                if(res.ok) {
+                    alert(data);
+                    location.reload(); 
+                } else {
+                    alert(data || "Lige katılamadınız.");
+                }
+            } catch(e) {
+                alert("Sistem hatası!");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+    </script>
+}

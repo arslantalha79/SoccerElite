@@ -1,0 +1,92 @@
+@model SoccerElite.Models.DTOs.UserRegisterDto
+@{
+    ViewData["Title"] = "Menajer Kayıt Ekranı";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">Yeni Menajer Kaydı</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Register" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <h5 class="text-muted border-bottom pb-2 mb-3">Kişisel Bilgiler</h5>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label">Adınız</label>
+                                <input asp-for="FirstName" class="form-control" />
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label">Soyadınız</label>
+                                <input asp-for="LastName" class="form-control" />
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Username" class="form-label">Kullanıcı Adı</label>
+                                <input asp-for="Username" class="form-control" />
+                                <span asp-validation-for="Username" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Age" class="form-label">Yaşınız</label>
+                                <input asp-for="Age" class="form-control" type="number" />
+                                <span asp-validation-for="Age" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Password" class="form-label">Şifre</label>
+                                <input asp-for="Password" class="form-control" type="password" />
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrarı</label>
+                                <input asp-for="ConfirmPassword" class="form-control" type="password" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="SupportedTeam" class="form-label">Gerçekte Tuttuğunuz Takım</label>
+                            <input asp-for="SupportedTeam" class="form-control" />
+                            <span asp-validation-for="SupportedTeam" class="text-danger"></span>
+                        </div>
+
+                        <h5 class="text-muted border-bottom pb-2 mb-3">Takım Bilgileri (Yöneteceğiniz Kulüp)</h5>
+
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <label asp-for="TeamName" class="form-label">Kulüp Adı</label>
+                                <input asp-for="TeamName" class="form-control" />
+                                <span asp-validation-for="TeamName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="TeamColorHex" class="form-label">Takım Rengi (Örn: #FF0000)</label>
+                                <input asp-for="TeamColorHex" class="form-control form-control-color w-100" type="color" value="#000000" />
+                                <span asp-validation-for="TeamColorHex" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">Kulübü Kur ve Kaydol</button>
+                            <a asp-action="Login" class="btn btn-outline-secondary">Zaten bir kulübüm var, Giriş Yap</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

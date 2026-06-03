@@ -1,0 +1,148 @@
+@model SoccerElite.Models.DTOs.LeagueDashboardDto
+@{
+    ViewData["Title"] = Model.LeagueName + " - Dashboard";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<style>
+    .standings-table th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #adb5bd; }
+    .standings-table td { vertical-align: middle; }
+    .standings-table tbody tr:first-child { background: linear-gradient(90deg, rgba(255,215,0,0.15) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #ffd700; }
+    .standings-table tbody tr:nth-child(2), .standings-table tbody tr:nth-child(3) { border-left: 4px solid #0dcaf0; }
+    
+    .fixture-card { max-height: 600px; overflow-y: auto; }
+    .fixture-card::-webkit-scrollbar { width: 6px; }
+    .fixture-card::-webkit-scrollbar-thumb { background-color: #6c757d; border-radius: 10px; }
+    
+    .match-row { transition: background-color 0.2s; }
+    .match-row:hover { background-color: #f8f9fa; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-diagram-3-fill me-2 text-primary"></i> @Model.LeagueName
+        </h2>
+        <div class="text-muted small fw-bold mt-1">
+            @if(Model.IsSeasonStarted) {
+                <span class="badge bg-success bg-opacity-25 text-success border border-success me-2">Aktif Sezon</span>
+                <span>Şu Anki Hafta: @Model.CurrentWeek</span>
+            } else {
+                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning">Sezon Başlamayı Bekliyor</span>
+            }
+        </div>
+    </div>
+    
+    <div class="d-flex gap-2">
+        @* Ligi Başlat Butonu (Sadece sezon başlamadıysa ve yeterli takım varsa görünür) *@
+        @if (!Model.IsSeasonStarted && Model.Standings.Count >= 8)
+        {
+            <button id="btnStartSeason" onclick="startSeason(@Model.LeagueId)" class="btn btn-danger fw-bold shadow-sm rounded-pill px-4">
+                <i class="bi bi-play-circle me-1"></i> Fikstürü Çek ve Sezonu Başlat
+            </button>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-dark text-white fw-bold py-3 border-0">
+                <i class="bi bi-list-ol me-2"></i> Puan Durumu
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-hover standings-table mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">#</th>
+                            <th>Takım</th>
+                            <th class="text-center">O</th>
+                            <th class="text-center text-success">G</th>
+                            <th class="text-center text-secondary">B</th>
+                            <th class="text-center text-danger">M</th>
+                            <th class="text-center">Av</th>
+                            <th class="text-center text-primary fs-6">P</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int rank = 1; }
+                        @foreach(var s in Model.Standings) 
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold text-muted">@rank</td>
+                                <td class="fw-bold">@s.TeamName</td>
+                                <td class="text-center">@s.Played</td>
+                                <td class="text-center fw-bold text-success">@s.Won</td>
+                                <td class="text-center">@s.Drawn</td>
+                                <td class="text-center">@s.Lost</td>
+                                <td class="text-center fw-bold @(s.GoalDifference > 0 ? "text-success" : (s.GoalDifference < 0 ? "text-danger" : ""))">
+                                    @(s.GoalDifference > 0 ? "+" + s.GoalDifference : s.GoalDifference)
+                                </td>
+                                <td class="text-center fw-bold text-primary fs-5 bg-light">@s.Points</td>
+                            </tr>
+                            rank++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100 overflow-hidden">
+            <div class="card-header bg-secondary text-white fw-bold py-3 border-0">
+                <i class="bi bi-calendar-event me-2"></i> Fikstür
+            </div>
+            <div class="card-body p-0 fixture-card bg-light">
+                @foreach(var week in Model.Fixtures.GroupBy(x => x.Week)) 
+                {
+                    <div class="bg-dark text-white text-center py-2 fw-bold" style="font-size: 0.9rem; position: sticky; top: 0; z-index: 1;">
+                        @week.Key. HAFTA
+                    </div>
+                    
+                    <div class="p-2">
+                        @foreach(var match in week) 
+                        {
+                            <div class="match-row bg-white rounded-3 shadow-sm p-3 mb-2 border border-light">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-truncate w-50 text-end pe-2" title="@match.HomeTeamName">@match.HomeTeamName</span>
+                                    
+                                    @if(match.IsPlayed) {
+                                        <span class="badge bg-dark fs-6 px-3 py-2 rounded-pill shadow-sm">@match.Score</span>
+                                    } else {
+                                        <span class="badge bg-light text-muted border px-3 py-2 rounded-pill">v</span>
+                                    }
+                                    
+                                    <span class="fw-bold text-truncate w-50 text-start ps-2" title="@match.AwayTeamName">@match.AwayTeamName</span>
+                                </div>
+                                <div class="text-center text-muted" style="font-size:0.75rem;">
+                                    <i class="bi bi-clock me-1"></i> @match.MatchDate.ToString("dd MMM yyyy - HH:mm")
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function startSeason(id) {
+            const btn = document.getElementById('btnStartSeason');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Başlatılıyor...';
+            btn.disabled = true;
+
+            const res = await fetch(`/api/League/start-season/${id}`, { method: 'POST' });
+            if(res.ok) {
+                location.reload(); 
+            } else {
+                const text = await res.text();
+                alert(text || 'Sezon başlatılamadı!');
+                btn.innerHTML = '<i class="bi bi-play-circle me-1"></i> Fikstürü Çek ve Sezonu Başlat';
+                btn.disabled = false;
+            }
+        }
+    </script>
+}

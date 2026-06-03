@@ -1,0 +1,64 @@
+@model SoccerElite.Models.ViewModels.UserProfileViewModel
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            
+            <div style="height: 120px; background-color: @Model.TeamColorHex; opacity: 0.8;"></div>
+            
+            <div class="card-body position-relative pt-0 px-5 pb-5">
+                
+                <div class="text-center" style="margin-top: -60px;">
+                    <div class="d-inline-block bg-white rounded-circle p-2 shadow">
+                        <i class="bi bi-person-circle" style="font-size: 6rem; color: @Model.TeamColorHex;"></i>
+                    </div>
+                    <h3 class="mt-3 mb-1 fw-bold">@Model.FirstName @Model.LastName</h3>
+                    <p class="text-muted mb-4">@@@Model.Username &bull; Kayıt: @Model.CreatedDate.ToString("dd MMM yyyy")</p>
+                </div>
+
+                <div class="row mt-4">
+                    
+                    <div class="col-md-6 pe-md-4">
+                        <h5 class="border-bottom pb-2 mb-3 text-secondary">
+                            <i class="bi bi-info-circle me-2"></i>Kişisel Bilgiler
+                        </h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <span class="fw-bold text-muted">Yaş</span>
+                                <span>@Model.Age</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <span class="fw-bold text-muted">Gerçekte Tuttuğu Takım</span>
+                                <span>@Model.SupportedTeam</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-6 ps-md-4 mt-4 mt-md-0 border-start">
+                        <h5 class="border-bottom pb-2 mb-3 text-secondary">
+                            <i class="bi bi-shield-shaded me-2"></i>Kulüp Detayları
+                        </h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <span class="fw-bold text-muted">Yönettiği Kulüp</span>
+                                <span class="fw-bold fs-5" style="color: @Model.TeamColorHex;">@Model.TeamName</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <span class="fw-bold text-muted">Kasa (Bakiye)</span>
+                                <span class="badge bg-success rounded-pill fs-6 px-3">
+                                    <i class="bi bi-coin me-1"></i> @Model.Balance.ToString("N0")
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

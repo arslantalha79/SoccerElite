@@ -1,0 +1,281 @@
+﻿@model SoccerElite.Models.ViewModels.HomeDashboardViewModel
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml"; 
+    ViewData["Title"] = "Menajer Özeti";
+}
+
+<style>
+    /* 18:45 Sonrası Buton İçin Kalp Atışı Efekti */
+    @@keyframes pulse {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+        50% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+    }
+    .pulse-animation {
+        animation: pulse 1.5s infinite;
+    }
+</style>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm rounded-4 text-center p-4 h-100" style="background: linear-gradient(135deg, #1e2125 0%, #2b3035 100%); color: white;">
+            <h5 class="text-warning fw-bold mb-3"><i class="bi bi-lightning-charge-fill me-1"></i> SIRADAKİ MAÇ</h5>
+            
+            @if (Model.NextMatch != null)
+            {
+                <div class="d-flex justify-content-between align-items-center mb-4 mt-2 px-3">
+                    <div class="text-end" style="width: 40%;">
+                        <h4 class="fw-bold text-truncate" title="@Model.NextMatch.HomeTeamName">@Model.NextMatch.HomeTeamName</h4>
+                        <span class="badge bg-light text-dark small">EV SAHİBİ</span>
+                    </div>
+                    
+                    <div class="fs-2 fw-bold text-muted px-2">VS</div>
+                    
+                    <div class="text-start" style="width: 40%;">
+                        <h4 class="fw-bold text-truncate" title="@Model.NextMatch.AwayTeamName">@Model.NextMatch.AwayTeamName</h4>
+                        <span class="badge bg-light text-dark small">DEPLASMAN</span>
+                    </div>
+                </div>
+
+                <div class="bg-dark rounded-3 p-3 mb-4 shadow-sm border border-secondary">
+                    <div class="text-muted small mb-1">BAŞLAMA VAKTİNE KALAN SÜRE</div>
+                    <div id="countdown" class="fs-3 fw-bold text-info letter-spacing-1" data-date="@Model.NextMatch.MatchDate.ToString("yyyy-MM-ddTHH:mm:ss")">
+                        Yükleniyor...
+                    </div>
+                </div>
+
+                <a href="/Team/Index" id="btnMatchAction" class="btn btn-primary fw-bold rounded-pill px-4 py-2 shadow-sm w-100" style="transition: all 0.3s ease;">
+                    <i class="bi bi-shield-shaded me-2" id="btnMatchActionIcon"></i> 
+                    <span id="btnMatchActionText">Kadroyu ve Taktikleri Hazırla</span>
+                </a>
+            }
+            else
+            {
+                <div class="py-5">
+                    <i class="bi bi-calendar-x display-1 text-secondary mb-3 d-block"></i>
+                    <h5 class="text-muted">Yaklaşan maçınız bulunmuyor.</h5>
+                    <p class="small text-muted">Bir lige katıldığınızdan veya sezonun başladığından emin olun.</p>
+                </div>
+            }
+        </div>
+    </div>
+    
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="text-dark fw-bold mb-3"><i class="bi bi-bell-fill text-warning me-2"></i> Kulüp Bildirimleri</h5>
+            <div class="alert alert-info border-0 border-start border-4 border-info shadow-sm mb-3">
+                <i class="bi bi-person-workspace me-2"></i> <b>Yönetim Kurulu:</b> Hoşgeldin Menajer! Sana güvenimiz tam, takımı şampiyonluğa taşımanı bekliyoruz.
+            </div>
+            <div class="alert alert-warning border-0 border-start border-4 border-warning shadow-sm mb-0">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> <b>Asistan:</b> Lig maçları saat 19:00'da oynanıyor. Kadroyu 18:45'ten önce kurmayı unutma!
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="text-dark fw-bold mb-3"><i class="bi bi-calendar-week me-2 text-primary"></i> Fikstür Özeti</h5>
+            
+            <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-bold rounded-pill px-4" id="pills-upcoming-tab" data-bs-toggle="pill" data-bs-target="#pills-upcoming" type="button">Gelecek Maçlar</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold rounded-pill px-4" id="pills-played-tab" data-bs-toggle="pill" data-bs-target="#pills-played" type="button">Oynanan Maçlar</button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="pills-upcoming">
+                    @if(Model.UpcomingMatches.Any()) {
+                        foreach(var match in Model.UpcomingMatches) {
+                            <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3 mb-2 border shadow-sm" 
+                                 style="cursor: pointer; transition: transform 0.2s;"
+                                 onmouseover="this.style.transform='scale(1.02)'" 
+                                 onmouseout="this.style.transform='scale(1)'"
+                                 data-bs-toggle="modal" data-bs-target="#matchDetailModal"
+                                 data-home="@match.HomeTeamName"
+                                 data-away="@match.AwayTeamName"
+                                 data-date="@match.MatchDate.ToString("dd MMM yyyy - HH:mm")"
+                                 data-status="upcoming">
+                                <span class="fw-bold w-25 text-end text-truncate">@match.HomeTeamName</span>
+                                <span class="badge bg-secondary px-3 py-2">@match.MatchDate.ToString("dd MMM - HH:mm")</span>
+                                <span class="fw-bold w-25 text-start text-truncate">@match.AwayTeamName</span>
+                            </div>
+                        }
+                    } else {
+                        <div class="text-center text-muted p-4"><i class="bi bi-calendar-x fs-3 d-block mb-2"></i>Gelecek maç bulunmuyor.</div>
+                    }
+                </div>
+                
+                <div class="tab-pane fade" id="pills-played">
+                    @if(Model.PlayedMatches.Any()) {
+                        foreach(var match in Model.PlayedMatches) {
+                            <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3 mb-2 border shadow-sm"
+                                 style="cursor: pointer; transition: transform 0.2s;"
+                                 onmouseover="this.style.transform='scale(1.02)'" 
+                                 onmouseout="this.style.transform='scale(1)'"
+                                 data-bs-toggle="modal" data-bs-target="#matchDetailModal"
+                                 data-home="@match.HomeTeamName"
+                                 data-away="@match.AwayTeamName"
+                                 data-score="@match.Score"
+                                 data-date="@match.MatchDate.ToString("dd MMM yyyy - HH:mm")"
+                                 data-status="played">
+                                <span class="fw-bold w-25 text-end text-truncate">@match.HomeTeamName</span>
+                                <span class="badge bg-dark fs-6 px-4 py-2 border border-secondary">@match.Score</span>
+                                <span class="fw-bold w-25 text-start text-truncate">@match.AwayTeamName</span>
+                            </div>
+                        }
+                    } else {
+                        <div class="text-center text-muted p-4"><i class="bi bi-shield-x fs-3 d-block mb-2"></i>Henüz oynanmış maçınız yok.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="matchDetailModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0 p-3">
+                <h6 class="modal-title fw-bold w-100 text-center" id="modalMatchDate"><i class="bi bi-calendar-event me-2 text-warning"></i>Tarih Yükleniyor...</h6>
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body p-0 bg-light position-relative">
+                <div class="position-absolute top-50 start-50 translate-middle text-center z-3" style="width: 80px;">
+                    <div id="modalMatchCenter" class="bg-primary text-white rounded-circle shadow-sm d-flex align-items-center justify-content-center fw-bold border border-3 border-white" style="width: 60px; height: 60px; margin: 0 auto; font-size: 1.2rem;">
+                        VS
+                    </div>
+                </div>
+
+                <div class="row g-0">
+                    <div class="col-6 p-4 text-center border-end bg-white">
+                        <div class="badge bg-info text-dark mb-3 px-3 py-1 rounded-pill small fw-bold shadow-sm">EV SAHİBİ</div>
+                        <i class="bi bi-shield-shaded display-4 text-secondary opacity-50 d-block mb-2"></i>
+                        <h4 class="fw-bold text-dark text-break" id="modalHomeTeam">Ev Sahibi</h4>
+                    </div>
+                    
+                    <div class="col-6 p-4 text-center bg-light">
+                        <div class="badge bg-warning text-dark mb-3 px-3 py-1 rounded-pill small fw-bold shadow-sm">DEPLASMAN</div>
+                        <i class="bi bi-shield-fill display-4 text-secondary opacity-50 d-block mb-2"></i>
+                        <h4 class="fw-bold text-dark text-break" id="modalAwayTeam">Deplasman</h4>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer bg-white border-top-0 d-flex justify-content-center p-3">
+                <div id="modalStatusBadge" class="badge bg-success fs-6 px-4 py-2 rounded-pill shadow-sm">Maç Durumu</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            //maç saatine geri kalan vakit
+            const countdownEl = document.getElementById('countdown');
+            if (countdownEl) {
+                const matchDateStr = countdownEl.getAttribute('data-date');
+                if (matchDateStr) {
+                    const matchDate = new Date(matchDateStr).getTime();
+
+                    const timer = setInterval(function () {
+                        const now = new Date().getTime();
+                        const distance = matchDate - now;
+
+                        if (distance < 0) {
+                            clearInterval(timer);
+                            countdownEl.innerHTML = "MAÇ BAŞLADI!";
+                            countdownEl.classList.replace("text-info", "text-danger");
+                            return;
+                        }
+
+                        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                        let display = "";
+                        if(days > 0) display += days + "G ";
+                        display += (hours < 10 ? "0" : "") + hours + "S : ";
+                        display += (minutes < 10 ? "0" : "") + minutes + "D : ";
+                        display += (seconds < 10 ? "0" : "") + seconds + "SN";
+
+                        countdownEl.innerHTML = display;
+                    }, 1000);
+                }
+            }
+            
+            //maç odası butonu
+            function checkMatchRoomStatus() {
+                const now = new Date();
+                const hours = now.getHours();
+                const minutes = now.getMinutes();
+                
+                const btn = document.getElementById('btnMatchAction');
+                const btnIcon = document.getElementById('btnMatchActionIcon');
+                const btnText = document.getElementById('btnMatchActionText');
+                
+                if (!btn) return;
+
+                if (hours === 18 && minutes >= 45 && minutes <= 59) {
+                    if(btn.getAttribute('href') !== '/Match/Index') {
+                        btn.href = "/Match/Index";
+                        btn.classList.replace('btn-primary', 'btn-danger');
+                        btnIcon.className = "bi bi-tv-fill text-white me-2"; 
+                        btnText.innerText = "Maç Odasına Git (Kadrolar Kilitlendi)";
+                        btn.classList.add('pulse-animation'); 
+                    }
+                } else {
+                    if(btn.getAttribute('href') !== '/Team/Index') {
+                        btn.href = "/Team/Index";
+                        btn.classList.replace('btn-danger', 'btn-primary');
+                        btnIcon.className = "bi bi-shield-shaded me-2";
+                        btnText.innerText = "Kadroyu ve Taktikleri Hazırla";
+                        btn.classList.remove('pulse-animation');
+                    }
+                }
+            }
+            
+            checkMatchRoomStatus();
+            setInterval(checkMatchRoomStatus, 1000);
+
+            //maç detay modalı
+            const matchModal = document.getElementById('matchDetailModal');
+            if(matchModal) {
+                matchModal.addEventListener('show.bs.modal', function (event) {
+                    const triggerElement = event.relatedTarget; 
+                    
+                    const homeTeam = triggerElement.getAttribute('data-home');
+                    const awayTeam = triggerElement.getAttribute('data-away');
+                    const matchDate = triggerElement.getAttribute('data-date');
+                    const status = triggerElement.getAttribute('data-status');
+                    const score = triggerElement.getAttribute('data-score');
+
+                    document.getElementById('modalHomeTeam').innerText = homeTeam;
+                    document.getElementById('modalAwayTeam').innerText = awayTeam;
+                    document.getElementById('modalMatchDate').innerHTML = `<i class="bi bi-calendar-event me-2 text-warning"></i>${matchDate}`;
+                    
+                    const centerCircle = document.getElementById('modalMatchCenter');
+                    const statusBadge = document.getElementById('modalStatusBadge');
+
+                    if (status === 'played') {
+                        centerCircle.innerText = score;
+                        centerCircle.className = "bg-dark text-white rounded-circle shadow-sm d-flex align-items-center justify-content-center fw-bold border border-3 border-white";
+                        
+                        statusBadge.innerText = "Maç Tamamlandı";
+                        statusBadge.className = "badge bg-secondary fs-6 px-4 py-2 rounded-pill shadow-sm";
+                    } else {
+                        centerCircle.innerText = "VS";
+                        centerCircle.className = "bg-primary text-white rounded-circle shadow-sm d-flex align-items-center justify-content-center fw-bold border border-3 border-white";
+                        
+                        statusBadge.innerText = "Başlama Vakti Bekleniyor";
+                        statusBadge.className = "badge bg-success fs-6 px-4 py-2 rounded-pill shadow-sm";
+                    }
+                });
+            }
+        });
+    </script>
+}

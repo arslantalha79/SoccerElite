@@ -1,0 +1,608 @@
+@model SoccerElite.Models.DTOs.TeamSquadDto
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = "Takım Kadrosu ve Taktik";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
+<style>
+    /* YEŞİL SAHA (PITCH) - YENİ KARE (GRID) TASARIM */
+    .football-pitch {
+        background-color: #247548;
+        /* Modern Kare/Izgara (Grid) Deseni */
+        background-image: 
+            linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+        background-size: 40px 40px; /* Karelerin boyutu */
+        
+        border: 4px solid rgba(255,255,255,0.8);
+        border-radius: 10px;
+        height: 650px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.5s ease;
+        box-shadow: inset 0 0 50px rgba(0,0,0,0.3); /* Sahaya derinlik katar */
+    }
+    
+    /* Saha Ana Çizgileri */
+    .football-pitch::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.6); }
+    .football-pitch::after { content: ''; position: absolute; top: 50%; left: 50%; width: 140px; height: 140px; border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; transform: translate(-50%, -50%); }
+    .ceza-sahasi-alt { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 250px; height: 120px; border: 2px solid rgba(255,255,255,0.6); border-bottom: none; }
+    .ceza-sahasi-ust { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 250px; height: 120px; border: 2px solid rgba(255,255,255,0.6); border-top: none; }
+
+    /* TAKTİK PANELİ (PREMIUM TASARIM) */
+    .tactics-panel {
+        background: linear-gradient(135deg, #1e2125 0%, #2b3035 100%);
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+    .tactic-group {
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
+        padding: 5px 10px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .tactic-group label {
+        font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #adb5bd; margin-bottom: 2px; display: block;
+    }
+    .tactic-select {
+        background: transparent; border: none; color: white; font-weight: bold; cursor: pointer; padding: 0; outline: none;
+    }
+    .tactic-select option { background: #2b3035; color: white; }
+
+    /* YEDEK KULÜBESİ KARTLARI */
+    .squad-player-card {
+        background: rgba(0, 0, 0, 0.7); color: white; border-radius: 8px; padding: 8px; margin-bottom: 10px;
+        cursor: grab; border-left: 5px solid @Model.ColorHex; transition: all 0.3s ease; position: relative;
+        display: flex; align-items: center;
+    }
+    .squad-player-card:active { cursor: grabbing; transform: scale(1.05); z-index: 99; }
+    .mini-rating, .mini-name { display: none; }
+    .bench-zone { min-height: 500px; padding: 10px; border-radius: 10px; border: 2px dashed #ccc;}
+
+    /* SAHA İÇİ SLOT & MİNİ KART */
+    .pitch-slot {
+        width: 70px; height: 90px; position: absolute; 
+        border: 2px dashed rgba(255,255,255,0.3); border-radius: 10px;
+        display: flex; justify-content: center; align-items: center; 
+        transition: top 0.5s ease, left 0.5s ease, transform 0.5s ease, bottom 0.5s ease;
+        z-index: 10; background: rgba(0,0,0,0.1);
+    }
+    .pitch-slot .squad-player-card {
+        background: transparent !important; border: none !important; margin: 0; padding: 0;
+        flex-direction: column; width: 70px; height: 90px; justify-content: center;
+    }
+    .pitch-slot .squad-player-card img { width: 50px !important; height: 50px !important; border: 3px solid @Model.ColorHex; box-shadow: 0 5px 15px rgba(0,0,0,0.6); }
+    .pitch-slot .squad-player-card .full-info { display: none !important; }
+    .pitch-slot .squad-player-card .mini-name { display: block; font-size: 0.7rem; font-weight: 900; text-shadow: 1px 1px 3px black; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; }
+    .pitch-slot .squad-player-card .mini-rating { display: flex; position: absolute; top: -5px; right: -5px; background: #ffc107; color: black; border-radius: 50%; width: 22px; height: 22px; font-size: 0.7rem; font-weight: bold; justify-content: center; align-items: center; box-shadow: 1px 1px 3px rgba(0,0,0,0.5); z-index: 5;}
+
+    .mentality-1 .pitch-slot { transform: translate(-50%, calc(-50% + 25px)); } /* Çok Defansif */
+    .mentality-2 .pitch-slot { transform: translate(-50%, calc(-50% + 12px)); } /* Defansif */
+    .mentality-3 .pitch-slot { transform: translate(-50%, -50%); }             /* Dengeli */
+    .mentality-4 .pitch-slot { transform: translate(-50%, calc(-50% - 12px)); } /* Ofansif */
+    .mentality-5 .pitch-slot { transform: translate(-50%, calc(-50% - 25px)); } /* Çok Ofansif */
+    
+    .pitch-slot.slot-1 { transform: translate(-50%, -50%) !important; }
+
+    /* DİZİLİŞ KONUMLANDIRMALARI (Taşmaları önlemek için ST pozisyonları %78'e çekildi) */
+    
+    /* FORMATION 1: 4-4-2 */
+    .formation-1 .slot-1 { bottom: 5%; left: 50%; } /* GK */
+    .formation-1 .slot-2 { bottom: 25%; left: 15%; } /* LB */
+    .formation-1 .slot-3 { bottom: 25%; left: 35%; } /* CB */
+    .formation-1 .slot-4 { bottom: 25%; left: 65%; } /* CB */
+    .formation-1 .slot-5 { bottom: 25%; left: 85%; } /* RB */
+    .formation-1 .slot-6 { bottom: 55%; left: 15%; } /* LM */
+    .formation-1 .slot-7 { bottom: 50%; left: 35%; } /* CM */
+    .formation-1 .slot-8 { bottom: 50%; left: 65%; } /* CM */
+    .formation-1 .slot-9 { bottom: 55%; left: 85%; } /* RM */
+    .formation-1 .slot-10 { bottom: 78%; left: 35%; } /* ST */
+    .formation-1 .slot-11 { bottom: 78%; left: 65%; } /* ST */
+
+    /* FORMATION 2: 4-3-3 */
+    .formation-2 .slot-1 { bottom: 5%; left: 50%; } /* GK */
+    .formation-2 .slot-2 { bottom: 25%; left: 15%; } /* LB */
+    .formation-2 .slot-3 { bottom: 25%; left: 35%; } /* CB */
+    .formation-2 .slot-4 { bottom: 25%; left: 65%; } /* CB */
+    .formation-2 .slot-5 { bottom: 25%; left: 85%; } /* RB */
+    .formation-2 .slot-6 { bottom: 45%; left: 50%; } /* CDM */
+    .formation-2 .slot-7 { bottom: 55%; left: 30%; } /* CM */
+    .formation-2 .slot-8 { bottom: 55%; left: 70%; } /* CM */
+    .formation-2 .slot-9 { bottom: 78%; left: 20%; } /* LW */
+    .formation-2 .slot-10 { bottom: 78%; left: 50%; } /* ST */
+    .formation-2 .slot-11 { bottom: 78%; left: 80%; } /* RW */
+
+    /* FORMATION 3: 4-2-3-1 */
+    .formation-3 .slot-1 { bottom: 5%; left: 50%; } /* GK */
+    .formation-3 .slot-2 { bottom: 25%; left: 15%; } /* LB */
+    .formation-3 .slot-3 { bottom: 25%; left: 35%; } /* CB */
+    .formation-3 .slot-4 { bottom: 25%; left: 65%; } /* CB */
+    .formation-3 .slot-5 { bottom: 25%; left: 85%; } /* RB */
+    .formation-3 .slot-6 { bottom: 45%; left: 35%; } /* CDM */
+    .formation-3 .slot-7 { bottom: 45%; left: 65%; } /* CDM */
+    .formation-3 .slot-8 { bottom: 65%; left: 20%; } /* LAM */
+    .formation-3 .slot-9 { bottom: 65%; left: 50%; } /* CAM */
+    .formation-3 .slot-10 { bottom: 65%; left: 80%; } /* RAM */
+    .formation-3 .slot-11 { bottom: 78%; left: 50%; } /* ST */
+
+    /* FORMATION 4: 3-5-2 */
+    .formation-4 .slot-1 { bottom: 5%; left: 50%; } /* GK */
+    .formation-4 .slot-2 { bottom: 25%; left: 25%; } /* CB */
+    .formation-4 .slot-3 { bottom: 25%; left: 50%; } /* CB */
+    .formation-4 .slot-4 { bottom: 25%; left: 75%; } /* CB */
+    .formation-4 .slot-5 { bottom: 50%; left: 15%; } /* LWB */
+    .formation-4 .slot-6 { bottom: 45%; left: 35%; } /* CM */
+    .formation-4 .slot-7 { bottom: 45%; left: 65%; } /* CM */
+    .formation-4 .slot-8 { bottom: 50%; left: 85%; } /* RWB */
+    .formation-4 .slot-9 { bottom: 60%; left: 50%; } /* CAM */
+    .formation-4 .slot-10 { bottom: 78%; left: 35%; } /* ST */
+    .formation-4 .slot-11 { bottom: 78%; left: 65%; } /* ST */
+
+    /* FORMATION 5: 5-3-2 */
+    .formation-5 .slot-1 { bottom: 5%; left: 50%; } /* GK */
+    .formation-5 .slot-2 { bottom: 25%; left: 10%; } /* LWB */
+    .formation-5 .slot-3 { bottom: 20%; left: 30%; } /* CB */
+    .formation-5 .slot-4 { bottom: 20%; left: 50%; } /* CB */
+    .formation-5 .slot-5 { bottom: 20%; left: 70%; } /* CB */
+    .formation-5 .slot-6 { bottom: 25%; left: 90%; } /* RWB */
+    .formation-5 .slot-7 { bottom: 45%; left: 30%; } /* CM */
+    .formation-5 .slot-8 { bottom: 45%; left: 50%; } /* CM */
+    .formation-5 .slot-9 { bottom: 45%; left: 70%; } /* CM */
+    .formation-5 .slot-10 { bottom: 78%; left: 35%; } /* ST */
+    .formation-5 .slot-11 { bottom: 78%; left: 65%; } /* ST */
+
+    .fut-modal-card {
+        background: linear-gradient(135deg, #1e2125 0%, #2b3035 100%);
+        border-radius: 15px;
+        padding: 20px;
+        color: white;
+        border: 2px solid rgba(255, 215, 0, 0.5);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .fut-card-header {
+        display: flex; justify-content: space-between; align-items: flex-start;
+        border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 15px;
+    }
+    .fut-rating { font-size: 3rem; font-weight: 900; color: #ffc107; line-height: 1; }
+    .fut-position { font-size: 1.2rem; font-weight: bold; text-transform: uppercase; color: #adb5bd; }
+    .fut-image { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #ffc107; background-color: white; object-fit: cover; }
+    .fut-name { font-size: 1.5rem; font-weight: bold; text-align: center; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+    .fut-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .fut-stat-item { display: flex; justify-content: space-between; font-size: 1rem; background: rgba(255,255,255,0.05); padding: 5px 10px; border-radius: 5px; }
+    .stat-label { color: #adb5bd; font-weight: bold; }
+    .stat-value { font-weight: 900; }
+    .val-high { color: #198754; } .val-med { color: #ffc107; } .val-low { color: #dc3545; }
+</style>
+
+<div class="row mb-4 align-items-center">
+    <div class="col-xl-8 col-lg-7">
+        <div class="tactics-panel d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold mb-0 text-white" style="text-shadow: 0 0 10px @Model.ColorHex;">@Model.TeamName</h3>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <div class="tactic-group d-flex align-items-center gap-2">
+                    <i class="bi bi-diagram-3 fs-4 text-primary"></i>
+                    <div>
+                        <label>Diziliş</label>
+                        <select id="formationSelect" class="tactic-select">
+                            @foreach (var item in Html.GetEnumSelectList<SoccerElite.Entities.Enums.Formation>())
+                            {
+                                if (item.Value == ((int)Model.Formation).ToString()) { <option value="@item.Value" selected>@item.Text</option> }
+                                else { <option value="@item.Value">@item.Text</option> }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="tactic-group d-flex align-items-center gap-2">
+                    <i class="bi bi-activity fs-4 text-warning"></i>
+                    <div>
+                        <label>Anlayış</label>
+                        <select id="mentalitySelect" class="tactic-select">
+                            @foreach (var item in Html.GetEnumSelectList<SoccerElite.Entities.Enums.PlayMentality>())
+                            {
+                                if (item.Value == ((int)Model.PlayMentality).ToString()) { <option value="@item.Value" selected>@item.Text</option> }
+                                else { <option value="@item.Value">@item.Text</option> }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="tactic-group d-flex align-items-center gap-2">
+                    <i class="bi bi-bullseye fs-4 text-danger"></i>
+                    <div>
+                        <label>Oyun Stili</label>
+                        <select id="tacticsSelect" class="tactic-select">
+                            @foreach (var item in Html.GetEnumSelectList<SoccerElite.Entities.Enums.TacticalStyle>())
+                            {
+                                if (item.Value == ((int)Model.TacticalStyle).ToString()) { <option value="@item.Value" selected>@item.Text</option> }
+                                else { <option value="@item.Value">@item.Text</option> }
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-lg-5 text-md-end mt-3 mt-lg-0 d-flex justify-content-end align-items-center gap-3">
+        <button id="btnSaveTactics" class="btn btn-primary btn-lg fw-bold shadow-sm rounded-pill px-4">
+            <i class="bi bi-save me-2"></i> Kadroyu Kaydet
+        </button>
+
+        <div class="bg-white p-3 rounded-4 shadow-sm border text-center">
+            <span class="text-muted fw-bold d-block" style="font-size: 0.8rem;">TAKIM REYTİNGİ</span>
+            <span id="teamRatingDisplay" class="fs-2 fw-bold text-warning">@Model.TeamRating</span> 
+            <span class="fs-5 text-muted">/ 99</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8 col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between">
+                <span><i class="bi bi-shield-shaded me-2"></i> Taktik Tahtası</span>
+                <span id="starterCount" class="badge bg-success">0 / 11</span>
+            </div>
+            <div class="card-body p-3 bg-light">
+                
+                <div class="football-pitch formation-@((int)Model.Formation) mentality-@((int)Model.PlayMentality)" id="pitchContainer">
+                    <div class="ceza-sahasi-alt"></div>
+                    <div class="ceza-sahasi-ust"></div>
+                    
+                    @for (int i = 1; i <= 11; i++)
+                    {
+                        <div class="pitch-slot slot-@i" data-slot="@i"></div>
+                    }
+                    
+                    <div id="initialStarters" style="display:none;">
+                        @if (Model.Players != null)
+                        {
+                            foreach (var player in Model.Players.Where(p => p.IsFirstEleven))
+                            {
+                                <div class="squad-player-card" 
+                                     data-id="@player.Id"
+                                     data-name="@player.FullName"
+                                     data-rating="@player.OverallRating"
+                                     data-position="@player.PlayerPosition.ToString()"
+                                     data-img="/images/players/@player.ImageUrl"
+                                     data-pac="@player.Pace"
+                                     data-sho="@player.Shooting"
+                                     data-pas="@player.Passing"
+                                     data-dri="@player.Dribbling"
+                                     data-def="@player.Defending"
+                                     data-phy="@player.Physical"
+                                     onclick="openPlayerDetailModal(this)">
+                                     
+                                    <div class="mini-rating">@player.OverallRating</div>
+                                    <img src="/images/players/@player.ImageUrl" class="rounded-circle me-3" style="width: 45px; height: 45px; object-fit: cover; background: white;" onerror="this.src='/images/players/default.webp'">
+                                    
+                                    <div class="full-info flex-grow-1">
+                                        <div class="fw-bold fs-6">@player.FullName</div>
+                                        <div class="small text-light opacity-75">
+                                            @player.PlayerPosition.ToString() &bull; @player.OverallRating OVR
+                                        </div>
+                                    </div>
+                                    <div class="full-info fs-4 text-warning fw-bold pe-2">@player.OverallRating</div>
+                                    <div class="mini-name">@player.FullName.Split(' ').Last()</div>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-secondary text-white fw-bold">
+                <i class="bi bi-people me-2"></i> Kadro & Yedekler
+            </div>
+            <div class="card-body bg-light">
+                <div class="alert alert-info py-2 small">
+                    <i class="bi bi-info-circle me-1"></i> Kartı sürükle veya <b class="text-dark">detay görmek için karta tıkla.</b>
+                </div>
+                
+                <div class="bench-zone bg-white shadow-sm" id="benchZone">
+                    @if (Model.Players != null)
+                    {
+                        foreach (var player in Model.Players.Where(p => !p.IsFirstEleven))
+                        {
+                            <div class="squad-player-card shadow-sm" 
+                                 data-id="@player.Id"
+                                 data-name="@player.FullName"
+                                 data-rating="@player.OverallRating"
+                                 data-position="@player.PlayerPosition.ToString()"
+                                 data-img="/images/players/@player.ImageUrl"
+                                 data-pac="@player.Pace"
+                                 data-sho="@player.Shooting"
+                                 data-pas="@player.Passing"
+                                 data-dri="@player.Dribbling"
+                                 data-def="@player.Defending"
+                                 data-phy="@player.Physical"
+                                 onclick="openPlayerDetailModal(this)">
+                                 
+                                <div class="mini-rating">@player.OverallRating</div>
+                                <img src="/images/players/@player.ImageUrl" class="rounded-circle me-3" style="width: 45px; height: 45px; object-fit: cover; background: white;" onerror="this.src='/images/players/default.webp'">
+                                
+                                <div class="full-info flex-grow-1">
+                                    <div class="fw-bold fs-6">@player.FullName</div>
+                                    <div class="small text-light opacity-75">
+                                        @player.PlayerPosition.ToString().Replace("Back", "B").Replace("Midfielder", "M").Replace("Wing", "W") &bull; @player.OverallRating OVR
+                                    </div>
+                                </div>
+                                <div class="full-info fs-4 text-warning fw-bold pe-2">@player.OverallRating</div>
+                                <div class="mini-name">@player.FullName.Split(' ').Last()</div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="infoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header text-white" id="infoModalHeader">
+                <h5 class="modal-title fw-bold" id="infoModalTitle">Bilgi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center fs-5" id="infoModalBody"></div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary px-4 fw-bold rounded-pill" data-bs-dismiss="modal">Tamam</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="playerDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 bg-transparent shadow-none">
+            <div class="modal-body p-0">
+                <div class="fut-modal-card position-relative">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+                    
+                    <div class="fut-card-header mt-2">
+                        <div class="text-center">
+                            <div class="fut-rating" id="modalPlayerRating">99</div>
+                            <div class="fut-position" id="modalPlayerPos">ST</div>
+                        </div>
+                        <img src="" id="modalPlayerImage" class="fut-image shadow-sm" alt="Player">
+                    </div>
+
+                    <div class="fut-name" id="modalPlayerName">OYUNCU ADI</div>
+
+                    <div class="fut-stats">
+                        <div class="fut-stat-item">
+                            <span class="stat-value" id="modalPac">0</span>
+                            <span class="stat-label">PAC</span>
+                        </div>
+                        <div class="fut-stat-item">
+                            <span class="stat-value" id="modalDri">0</span>
+                            <span class="stat-label">DRI</span>
+                        </div>
+                        <div class="fut-stat-item">
+                            <span class="stat-value" id="modalSho">0</span>
+                            <span class="stat-label">SHO</span>
+                        </div>
+                        <div class="fut-stat-item">
+                            <span class="stat-value" id="modalDef">0</span>
+                            <span class="stat-label">DEF</span>
+                        </div>
+                        <div class="fut-stat-item">
+                            <span class="stat-value" id="modalPas">0</span>
+                            <span class="stat-label">PAS</span>
+                        </div>
+                        <div class="fut-stat-item">
+                            <span class="stat-value" id="modalPhy">0</span>
+                            <span class="stat-label">PHY</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    
+    <script>
+        //oyuncu detay modal
+        function openPlayerDetailModal(cardElement) {
+            function getStatColorClass(val) {
+                var num = parseInt(val);
+                if(num > 80) return "val-high";
+                if(num > 70) return "val-med";
+                return "val-low";
+            }
+
+            var pac = cardElement.getAttribute('data-pac');
+            var sho = cardElement.getAttribute('data-sho');
+            var pas = cardElement.getAttribute('data-pas');
+            var dri = cardElement.getAttribute('data-dri');
+            var def = cardElement.getAttribute('data-def');
+            var phy = cardElement.getAttribute('data-phy');
+
+            document.getElementById('modalPlayerName').innerText = cardElement.getAttribute('data-name');
+            document.getElementById('modalPlayerRating').innerText = cardElement.getAttribute('data-rating');
+            document.getElementById('modalPlayerPos').innerText = cardElement.getAttribute('data-position').substring(0,3);
+            document.getElementById('modalPlayerImage').src = cardElement.getAttribute('data-img');
+            
+            document.getElementById('modalPac').innerText = pac; document.getElementById('modalPac').className = "stat-value " + getStatColorClass(pac);
+            document.getElementById('modalSho').innerText = sho; document.getElementById('modalSho').className = "stat-value " + getStatColorClass(sho);
+            document.getElementById('modalPas').innerText = pas; document.getElementById('modalPas').className = "stat-value " + getStatColorClass(pas);
+            document.getElementById('modalDri').innerText = dri; document.getElementById('modalDri').className = "stat-value " + getStatColorClass(dri);
+            document.getElementById('modalDef').innerText = def; document.getElementById('modalDef').className = "stat-value " + getStatColorClass(def);
+            document.getElementById('modalPhy').innerText = phy; document.getElementById('modalPhy').className = "stat-value " + getStatColorClass(phy);
+
+            var playerModal = new bootstrap.Modal(document.getElementById('playerDetailModal'));
+            playerModal.show();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            var pitchContainer = document.getElementById('pitchContainer');
+            var formationSelect = document.getElementById('formationSelect');
+            var mentalitySelect = document.getElementById('mentalitySelect');
+            var btnSaveTactics = document.getElementById('btnSaveTactics');
+            
+            //18.45 - 19.00 arası Kadroyu Kaydet butonunu kitliyoruz.
+            function checkTimeLock() {
+                const now = new Date();
+                const hours = now.getHours();
+                const minutes = now.getMinutes();
+                const isLocked = (hours === 18 && minutes >= 45 && minutes <= 59);
+
+                if (isLocked) {
+                    if (!btnSaveTactics.disabled) {
+                        btnSaveTactics.disabled = true;
+                        btnSaveTactics.classList.replace('btn-primary', 'btn-danger');
+                        btnSaveTactics.innerHTML = '<i class="bi bi-lock-fill me-2"></i> Kadrolar Açıklandı (Değiştirilemez)';
+                    }
+                } else {
+                    if (btnSaveTactics.disabled && !btnSaveTactics.innerHTML.includes('spinner')) {
+                        btnSaveTactics.disabled = false;
+                        btnSaveTactics.classList.replace('btn-danger', 'btn-primary');
+                        btnSaveTactics.innerHTML = '<i class="bi bi-save me-2"></i> Kadroyu Kaydet';
+                    }
+                }
+            }
+            checkTimeLock();
+            setInterval(checkTimeLock, 1000);
+
+            function updatePitchClasses() {
+                pitchContainer.className = 'football-pitch formation-' + formationSelect.value + ' mentality-' + mentalitySelect.value;
+            }
+            formationSelect.addEventListener('change', updatePitchClasses);
+            mentalitySelect.addEventListener('change', updatePitchClasses);
+
+            //ilk 11
+            var initialStarters = document.getElementById('initialStarters').children;
+            var slots = document.querySelectorAll('.pitch-slot');
+            Array.from(initialStarters).forEach((playerCard, index) => {
+                if(slots[index]) slots[index].appendChild(playerCard);
+            });
+
+            var bench = document.getElementById('benchZone');
+            var starterCountBadge = document.getElementById('starterCount');
+
+            function updateStarterCount() {
+                var count = document.querySelectorAll('.pitch-slot .squad-player-card').length;
+                starterCountBadge.innerText = count + " / 11";
+                if(count === 11) {
+                    starterCountBadge.classList.replace('bg-danger', 'bg-success');
+                    starterCountBadge.classList.replace('bg-warning', 'bg-success');
+                } else {
+                    starterCountBadge.classList.replace('bg-success', 'bg-warning');
+                }
+            }
+
+            Sortable.create(bench, {
+                group: 'squad',
+                animation: 150,
+                onEnd: updateStarterCount
+            });
+
+            slots.forEach(function(slot) {
+                Sortable.create(slot, {
+                    group: 'squad',
+                    animation: 150,
+                    onAdd: function (evt) {
+                        if (evt.to.children.length > 1) {
+                            var oldItem = Array.from(evt.to.children).find(c => c !== evt.item);
+                            if (oldItem) {
+                                evt.from.appendChild(oldItem);
+                            }
+                        }
+                        updateStarterCount();
+                    },
+                    onEnd: updateStarterCount
+                });
+            });
+
+            updateStarterCount(); 
+
+            function showModal(title, message, type) {
+                var modal = new bootstrap.Modal(document.getElementById('infoModal'));
+                var header = document.getElementById('infoModalHeader');
+                var titleEl = document.getElementById('infoModalTitle');
+                var body = document.getElementById('infoModalBody');
+
+                body.innerHTML = message;
+                header.className = 'modal-header text-white';
+                
+                if (type === 'success') {
+                    header.classList.add('bg-success');
+                    titleEl.innerHTML = '<i class="bi bi-check-circle me-2"></i>' + title;
+                } else if (type === 'error') {
+                    header.classList.add('bg-danger');
+                    titleEl.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>' + title;
+                } else {
+                    header.classList.add('bg-warning', 'text-dark');
+                    titleEl.innerHTML = '<i class="bi bi-info-circle me-2"></i>' + title;
+                }
+                modal.show();
+            }
+
+            btnSaveTactics.addEventListener('click', function () {
+                var btn = this;
+                var originalText = btn.innerHTML;
+                
+                var starterCards = document.querySelectorAll('.pitch-slot .squad-player-card');
+                var starterIds = [];
+                starterCards.forEach(function(card) {
+                    starterIds.push(parseInt(card.getAttribute('data-id')));
+                });
+
+                if (starterIds.length !== 11) {
+                    showModal("Eksik Kadro", "Kaydetmek için sahada tam olarak <strong>11 oyuncu</strong> olmalıdır. Şu an " + starterIds.length + " oyuncunuz var.", "warning");
+                    return;
+                }
+
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Kaydediliyor...';
+                btn.disabled = true;
+
+                var payload = {
+                    starterIds: starterIds,
+                    formation: parseInt(document.getElementById('formationSelect').value),
+                    tacticalStyle: parseInt(document.getElementById('tacticsSelect').value),
+                    playMentality: parseInt(document.getElementById('mentalitySelect').value)
+                };
+
+                fetch('/Team/SaveTactics', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('teamRatingDisplay').innerText = data.newRating;
+                        showModal("Başarılı", data.message + "<br><br><strong>Yeni Takım Reytinginiz: " + data.newRating + "</strong>", "success");
+                    } else {
+                        showModal("İşlem Başarısız", data.message, "error");
+                    }
+                })
+                .catch(error => showModal("Sistem Hatası", "Kayıt işlemi sırasında bir hata oluştu.", "error"))
+                .finally(() => { 
+                    const now = new Date();
+                    if (!(now.getHours() === 18 && now.getMinutes() >= 45 && now.getMinutes() <= 59)) {
+                        btn.innerHTML = originalText; 
+                        btn.disabled = false; 
+                    }
+                });
+            });
+        });
+    </script>
+}

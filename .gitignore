@@ -1,0 +1,17 @@
+# .NET Core Derleme Klasörleri
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio ve IDE Gizli Klasörleri
+.vs/
+.vscode/
+*.user
+*.suo
+
+# İşletim Sistemi Geçici Dosyaları
+.DS_Store
+Thumbs.db
+
+# Loglar
+[Ll]ogs/
+*.log
